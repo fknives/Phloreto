@@ -1,0 +1,4 @@
+# Flutter/Dart build output
+.dart_tool/
+build/
+.flutter-plugins-dependencies

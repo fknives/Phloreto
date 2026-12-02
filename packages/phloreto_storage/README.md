@@ -1,0 +1,157 @@
+# phloreto_storage
+
+SQLite storage for Phloreto, built with [Drift](https://drift.simonbinder.eu/).
+
+This is durable storage, not a disposable cache.
+Most rows can be recomputed  from the image folder, but some cannot: 
+people names, pinned state and avatar selection, and those must survive restarts and rescans.
+
+The package is asynchronous and framework-free (pure Dart, no Flutter dependency). It has two halves:
+
+- `Storage` is the public facade. It may be used from the UI isolate. 
+It forwards every operation to a dedicated storage worker isolate.
+- `StorageDatabase` (the Drift database), the actions and the HNSW index run only inside that worker,
+never on the UI isolate.
+
+`Storage.open` spawns the worker isolate, opens the database there and returns the `Storage` facade.
+Constructing `StorageDatabase` directly is only for tests, tools or a custom worker.
+
+## Storage
+
+```text
+<selected folder>/.phloreto/
+├── phloreto.db
+├── phloreto.db-wal
+├── phloreto.db-shm
+├── faces.hnsw
+└── backups/
+```
+
+The database is marked with SQLite `application_id` `PHLR`, so it is not confused with another SQLite file.
+
+`faces.hnsw` is a rebuildable HNSW index of face embeddings. 
+It is derived data: SQLite remains the durable source of truth and the index is recreated 
+whenever it is missing stale or does not match the current embedding pipeline.
+
+## Usage
+
+```dart
+final storage = await Storage.open(
+  folderPath: selectedFolder,
+  pipeline: const PipelineIdentity(
+    detectorModel: 'yunet_2023mar',
+    detectorVersion: '1',
+    recognizerModel: 'sface_2021dec',
+    recognizerVersion: '1',
+    embeddingDim: 128,
+    alignVersion: 1,
+  ),
+);
+
+final plan = await storage.planScan([
+  const ImageStamp(relativePath: 'a.jpg', sizeBytes: 1234, mtimeMs: 5678),
+]);
+
+// Send plan.pathsToScan to the detection worker, then persist each result.
+await storage.saveImageResult(
+  relativePath: 'a.jpg',
+  width: 640,
+  height: 480,
+  sizeBytes: 1234,
+  mtimeMs: 5678,
+  detectedFaces: [
+    NewFace.fromVector(
+      x1: 10,
+      y1: 20,
+      x2: 100,
+      y2: 120,
+      score: 0.95,
+      vector: embedding,
+      personId: personId,
+    ),
+  ],
+);
+
+await storage.markScanComplete();
+await storage.close();
+```
+
+## Settings and invalidation
+
+`settings` is one row. It records the pipeline identity, the cluster  algorithm and the recognition values.
+A pipeline change calls `resetFaceData()` to clear `images.processed_at`,  then rescans.
+A cluster change calls `recluster()` to rebuild people from stored embeddings.
+
+## Faces and people
+
+- `faces` are detections. They store the box, score and L2-normalised embedding.
+- `persons` are identities. They have an optional name, an `avatar_face_id` selected from their faces, and `is_pinned`.
+Naming a person pins it. Merging pins the target and moves every source face to it.
+Pinned people survive reclustering; auto people are rebuilt.
+- `avatar_face_id` is validated by the storage layer. 
+It is deliberately not a database foreign key: 
+`persons -> faces` and `faces -> persons` would make a circular reference, which Drift rejects.
+Resync keeps the avatar when its face row survives and rebinds it when that row is deleted.
+
+## Vector index
+
+Insert-time grouping does not load every stored embedding. 
+The storage worker keeps a native hnswlib index keyed by face id:
+
+```text
+new face
+  → HNSW nearest-K query (current image's old faces excluded)
+  → hydrate candidate rows from SQLite
+  → exact cosine re-rank
+  → assign to a person, or apply the core-point/minFaces rule
+```
+
+The index stores only face id and vector. Person assignments stay in SQLite, so renaming, pinning, merging and reclustering never rewrite the index. 
+`recluster` uses the same nearest-K queries with the candidate cache preloaded for the pass.
+
+Lifecycle:
+
+1. On open, load `faces.hnsw` when its pipeline identity, face set and platform ABI still match the database.
+2. Otherwise, rebuild from the `faces` table and rewrite the file.
+3. After a successful `saveImageResult` transaction, mark replaced face ids deleted and add the new ones.
+4. `resetFaceData` and pipeline changes discard the file.
+5. The native index is checkpointed on a clean close.
+6. A failed index update is non-fatal: SQLite is authoritative and the next grouping call rebuilds the index.
+
+The file is a Phloreto envelope plus hnswlib's native checkpoint bytes. 
+Because hnswlib's format uses native `size_t` fields, a checkpoint from another ABI is rejected and rebuilt.
+The native library is compiled by `dart_hnsw`'s build hook, so each platform needs a C++17 toolchain during the Flutter build.
+
+## Migrations
+
+Drift owns the schema version. It is stored in `PRAGMA user_version`.
+
+- `lib/src/storage_database.dart` defines `schemaVersion` and the Drift `MigrationStrategy`.
+- `drift_schemas/drift_schema_v<N>.json` is the Drift schema snapshot.
+- `schema/current.sql` is a readable snapshot generated by `dart run tool/dump_schema.dart`.
+
+After changing a table:
+
+1. Bump `storageSchemaVersion`.
+2. Add the upgrade step to `StorageDatabase.migration.onUpgrade`.
+3. Run `dart run build_runner build`.
+4. Run `dart run drift_dev schema dump lib/src/storage_db.dart drift_schemas/drift_schema_v<N>.json`.
+5. Regenerate `schema/current.sql`.
+
+`StorageDatabase` creates a backup before applying an upgrade to an existing file database.
+
+## Generated code
+
+The Drift database uses generated code:
+
+```bash
+dart run build_runner build
+```
+
+## Tests
+
+```bash
+flutter test
+```
+
+For coverage, within the folder run `../../tool/test_coverage_with_html.sh test`

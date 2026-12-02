@@ -1,0 +1,20 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="[Face detection] face_detector" type="FlutterTestConfigType" factoryName="Flutter Test">
+    <option name="testDir" value="$PROJECT_DIR$/integration_test/face_detection/face_detector_test.dart" />
+    <option name="useRegexp" value="false" />
+    <option name="additionalArgs" value="--flavor staging" />
+    <method v="2" />
+  </configuration>
+  <configuration default="false" name="[Face detection] recognizer" type="FlutterTestConfigType" factoryName="Flutter Test">
+    <option name="testDir" value="$PROJECT_DIR$/integration_test/face_detection/recognizer_test.dart" />
+    <option name="useRegexp" value="false" />
+    <option name="additionalArgs" value="--flavor staging" />
+    <method v="2" />
+  </configuration>
+  <configuration default="false" name="[Face detection] yunet" type="FlutterTestConfigType" factoryName="Flutter Test">
+    <option name="testDir" value="$PROJECT_DIR$/integration_test/face_detection/yunet_test.dart" />
+    <option name="useRegexp" value="false" />
+    <option name="additionalArgs" value="--flavor staging" />
+    <method v="2" />
+  </configuration>
+</component>

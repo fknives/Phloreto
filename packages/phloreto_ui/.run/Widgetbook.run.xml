@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Widgetbook [Components]" type="FlutterRunConfigurationType" factoryName="Flutter">
+    <option name="filePath" value="$PROJECT_DIR$/packages/phloreto_ui/catalog/lib/main.dart" />
+    <option name="workingDirectory" value="$PROJECT_DIR$/packages/phloreto_ui/catalog/" />
+    <method v="2" />
+  </configuration>
+</component>

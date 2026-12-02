@@ -1,0 +1,28 @@
+Phloreto — third-party notices
+
+YuNet face detector
+-------------------
+File: assets/models/yunet_2023mar.onnx (YuNet, 5 landmarks)
+Upstream: https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet
+License: MIT. Copyright (C) Shiqi Yu and the libfacedetection contributors.
+License text: packages/face_detection/assets/models/LICENSE-yunet.txt
+
+SFace face recognizer
+---------------------
+File: assets/models/sface_2021dec.onnx (SFace MobileFaceNet, 128-d embeddings)
+Upstream: https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface
+License: Apache-2.0. Copyright (C) the OpenCV Zoo contributors and the SFace authors.
+License text: packages/face_detection/assets/models/LICENSE-sface.txt
+
+ONNX Runtime
+------------
+File: linux/onnxruntime-aarch64/libonnxruntime.so.1.22.0
+Source: https://github.com/microsoft/onnxruntime/releases/tag/v1.22.0
+License: MIT. See linux/onnxruntime-aarch64/LICENSE.
+
+hnswlib via dart_hnsw
+---------------------
+Package: dart_hnsw 0.4.0 (https://github.com/ktwosoft/dart_hnsw)
+Bundled native library: libdart_hnsw (built from the package's vendored hnswlib)
+Upstream: hnswlib (https://github.com/nmslib/hnswlib)
+License: Apache-2.0. See the package and upstream licenses.

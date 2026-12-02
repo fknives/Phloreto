@@ -1,0 +1,20 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="E2E app [library sync]" type="FlutterTestConfigType" factoryName="Flutter Test">
+    <option name="testDir" value="$PROJECT_DIR$/integration_test/app/library_sync_test.dart" />
+    <option name="useRegexp" value="false" />
+    <option name="additionalArgs" value="--flavor staging" />
+    <method v="2" />
+  </configuration>
+  <configuration default="false" name="E2E app [navigation]" type="FlutterTestConfigType" factoryName="Flutter Test">
+    <option name="testDir" value="$PROJECT_DIR$/integration_test/app/navigation_test.dart" />
+    <option name="useRegexp" value="false" />
+    <option name="additionalArgs" value="--flavor staging" />
+    <method v="2" />
+  </configuration>
+  <configuration default="false" name="E2E app [people merge]" type="FlutterTestConfigType" factoryName="Flutter Test">
+    <option name="testDir" value="$PROJECT_DIR$/integration_test/app/people_merge_test.dart" />
+    <option name="useRegexp" value="false" />
+    <option name="additionalArgs" value="--flavor staging" />
+    <method v="2" />
+  </configuration>
+</component>

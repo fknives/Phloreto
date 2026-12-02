@@ -1,0 +1,31 @@
+name: phloreto_widgetbook
+description: Widgetbook catalog for the Phloreto design system and screens.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  material_symbols_icons: ^4.2960.0
+  phloreto:
+    path: ..
+  phloreto_ui:
+    path: ../packages/phloreto_ui
+  provider: ^6.1.5
+  widgetbook: ^3.25.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/mock/

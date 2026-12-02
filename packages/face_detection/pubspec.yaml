@@ -1,0 +1,29 @@
+name: phloreto_face_detection
+description: YuNet face detection and SFace embeddings for Phloreto.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.38.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  image: ^4.12.0
+  onnxruntime_v2: ^1.23.2+2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  assets:
+    - assets/models/yunet_2023mar.onnx
+    - assets/models/sface_2021dec.onnx
+    - assets/models/LICENSE-yunet.txt
+    - assets/models/LICENSE-sface.txt
