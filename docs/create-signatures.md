@@ -25,9 +25,9 @@ Keep these private:
 
 Publish these with the release:
 
-- `phloreto_certificates.cer` + SHA-256 fingerprint
-- `phloreto_windows.cer` + SHA-256 fingerprint
-- `phloreto_appimage.asc` + GPG fingerprint
+- `phloreto-certificates.cer` + SHA-256 fingerprint
+- `phloreto-windows.cer` + SHA-256 fingerprint
+- `phloreto-appimage.asc` + GPG fingerprint
 
 Never commit the private files.
 
